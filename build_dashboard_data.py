@@ -298,8 +298,13 @@ def main():
     }
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    js_path = os.path.join(BASE_DIR, "assets", "dashboard_data.js")
+    with open(js_path, "w", encoding="utf-8") as f:
+        f.write("window.__NR_MART_DATA__ = ")
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(";\n")
     size_kb = os.path.getsize(OUT_PATH) / 1024
-    print(f"Generated {OUT_PATH} ({size_kb:.1f} KB)")
+    print(f"Generated {OUT_PATH} & {js_path} ({size_kb:.1f} KB)")
     print(f"  order_cube rows: {len(payload['clean']['order_cube'])}")
     print(f"  cat_cube rows:   {len(payload['clean']['cat_cube'])}")
     print(f"  products rows:   {len(payload['clean']['products'])}")

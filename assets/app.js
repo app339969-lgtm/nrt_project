@@ -61,9 +61,13 @@ async function loadData() {
   document.getElementById("state-error").classList.add("hidden");
   loader.classList.remove("hidden");
   try {
-    const res = await fetch("./assets/dashboard_data.json", { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status} (${res.statusText || "Fetch failed"})`);
-    DATA = await res.json();
+    if (window.__NR_MART_DATA__) {
+      DATA = window.__NR_MART_DATA__;
+    } else {
+      const res = await fetch("./assets/dashboard_data.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status} (${res.statusText || "Fetch failed"})`);
+      DATA = await res.json();
+    }
     if (!filtersInitialized) {
       populateFilterOptions();
       filtersInitialized = true;
