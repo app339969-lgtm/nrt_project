@@ -35,23 +35,6 @@
     </div>
   </div>
 
-  <!-- Quick Guide Modal -->
-  <div id="guide-modal" class="modal-backdrop hidden">
-    <div class="modal-card guide-card">
-      <div class="modal-header">
-        <h3>Quick Guide สำหรับกรรมการ</h3>
-        <button id="close-guide-btn" class="btn-icon" aria-label="ปิด">✕</button>
-      </div>
-      <div class="guide-body">
-        <p><strong>1. สลับดู 2 หน้าเปรียบเทียบ:</strong> กดปุ่ม <em>"หน้าที่ 1: ข้อมูลคลีนแล้ว (สดใส)"</em> และ <em>"หน้าที่ 2: ข้อมูลดิบยังไม่คลีน (มืดหม่น)"</em> ด้านบน</p>
-        <p><strong>2. ตัวกรอง &amp; เจาะลึก:</strong> ในหน้าคลีนแล้ว สามารถกรองตาม สาขา, ไตรมาส/เดือน, ช่องทางขาย, หมวดสินค้า, ส่วนลด และระดับสมาชิก พร้อมดูคำตอบผู้บริหารทั้ง 5 ข้อ</p>
-        <p><strong>3. ค้นหา &amp; ส่งออก:</strong> ค้นหาชื่อสินค้า/รหัสสินค้า หรือกด <strong>Export CSV</strong> เพื่อดาวน์โหลดข้อมูลสรุปที่กรองอยู่</p>
-        <p><strong>4. ทดสอบสถานะระบบ:</strong> ใช้ปุ่ม <em>จำลอง Loading / Error</em> หรือกรองเงื่อนไขที่ไม่มีข้อมูลเพื่อดู Empty State</p>
-        <p><strong>บัญชีทดสอบ:</strong> <code>demo@nrmart.co.th</code> / <code>nrmart2024</code></p>
-      </div>
-    </div>
-  </div>
-
   <!-- Top Navigation -->
   <header class="topbar">
     <div class="brand">
@@ -69,12 +52,15 @@
       <button id="tab-dirty" class="switch-btn" data-page="dirty">
         ☣️ หน้าที่ 2: ข้อมูลดิบยังไม่คลีน (มืดหม่น)
       </button>
+      <button id="tab-guide" class="switch-btn" data-page="guide">
+        📖 หน้าที่ 3: คู่มือการใช้งาน
+      </button>
     </nav>
 
     <div class="topbar-actions">
       <button id="btn-sim-loading" class="btn btn-sm btn-outline" title="ทดสอบสถานะกำลังโหลด">⏳ Loading</button>
       <button id="btn-sim-error" class="btn btn-sm btn-outline" title="ทดสอบสถานะผิดพลาด">⚠️ Error</button>
-      <button id="btn-open-guide" class="btn btn-sm btn-primary">📖 Quick Guide</button>
+      <button id="btn-open-guide" class="btn btn-sm btn-primary">🤖 คู่มือการใช้งาน</button>
     </div>
   </header>
 
@@ -328,6 +314,44 @@
           </table>
         </div>
       </section>
+    </section>
+
+    <!-- PAGE 3: DETAILED INTERACTIVE USER GUIDE -->
+    <section id="page-guide" class="page-view hidden">
+      <div class="hero-banner clean-hero">
+        <div>
+          <span class="pill-clean">INTERACTIVE USER GUIDE • คู่มือการใช้งานโดยละเอียด</span>
+          <h1>คู่มือการใช้งานแดชบอร์ด NR Mart (แนะนำโดยน้อง MyNRT Smart PR)</h1>
+          <p>คลิกเลือกหัวข้อด้านล่างเพื่อให้น้องหุ่นยนต์ MyNRT อธิบายวิธีใช้งานทีละขั้นตอนอย่างละเอียด</p>
+        </div>
+        <div class="hero-actions">
+          <button id="btn-guide-back-clean" class="btn btn-primary">✨ กลับไปหน้าแดชบอร์ดหลัก</button>
+        </div>
+      </div>
+
+      <div class="guide-layout">
+        <!-- Mascot Stage -->
+        <aside class="card mascot-card">
+          <div class="mascot-badge">🤖 น้อง MyNRT Smart PR • ผู้ช่วยประจำระบบ</div>
+          <div class="speech-bubble" id="mascot-speech">
+            สวัสดีครับ! ผมคือ <strong>MyNRT Smart PR</strong> วันนี้จะพาทุกท่านไปดูวิธีใช้งานแดชบอร์ด NR Mart แบบละเอียดทุกขั้นตอนครับ!
+          </div>
+          <div class="mascot-img-wrap">
+            <img src="assets/mynrt_mascot.jpg" alt="ตัวการ์ตูนหุ่นยนต์ MyNRT Smart PR" class="mascot-img" />
+          </div>
+          <div class="mascot-nav">
+            <button id="btn-guide-prev" class="btn btn-sm btn-outline">⬅️ ก่อนหน้า</button>
+            <span id="guide-step-indicator" class="muted">1 / 6</span>
+            <button id="btn-guide-next" class="btn btn-sm btn-primary">ถัดไป ➡️</button>
+          </div>
+        </aside>
+
+        <!-- Topics & Detail -->
+        <div class="guide-main">
+          <div class="guide-topics" id="guide-topics"></div>
+          <article class="card guide-detail-card" id="guide-detail"></article>
+        </div>
+      </div>
     </section>
   </main>
 

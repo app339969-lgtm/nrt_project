@@ -80,7 +80,6 @@ async function init() {
 
 function setupModalsAndNav() {
   const loginModal = document.getElementById("login-modal");
-  const guideModal = document.getElementById("guide-modal");
 
   document.getElementById("login-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -98,15 +97,18 @@ function setupModalsAndNav() {
     loginModal.classList.add("hidden");
   });
 
-  document.getElementById("btn-open-guide").addEventListener("click", () => guideModal.classList.remove("hidden"));
-  document.getElementById("close-guide-btn").addEventListener("click", () => guideModal.classList.add("hidden"));
-
+  document.getElementById("btn-open-guide").addEventListener("click", () => switchPage("guide"));
+  document.getElementById("btn-guide-back-clean").addEventListener("click", () => switchPage("clean"));
   document.getElementById("tab-clean").addEventListener("click", () => switchPage("clean"));
   document.getElementById("tab-dirty").addEventListener("click", () => switchPage("dirty"));
+  document.getElementById("tab-guide").addEventListener("click", () => switchPage("guide"));
+
+  initGuidePage();
 
   document.getElementById("btn-sim-loading").addEventListener("click", () => {
     const loader = document.getElementById("state-loading");
-    const view = document.getElementById(currentPage === "clean" ? "page-clean" : "page-dirty");
+    const pageId = currentPage === "clean" ? "page-clean" : currentPage === "dirty" ? "page-dirty" : "page-guide";
+    const view = document.getElementById(pageId);
     loader.classList.remove("hidden");
     view.classList.add("hidden");
     setTimeout(() => {
@@ -137,19 +139,15 @@ function switchPage(page) {
   document.getElementById("state-error").classList.add("hidden");
   document.getElementById("state-loading").classList.add("hidden");
 
-  if (page === "clean") {
-    document.body.className = "theme-clean";
-    document.getElementById("page-clean").classList.remove("hidden");
-    document.getElementById("page-dirty").classList.add("hidden");
-    document.getElementById("tab-clean").classList.add("active");
-    document.getElementById("tab-dirty").classList.remove("active");
-  } else {
-    document.body.className = "theme-dirty";
-    document.getElementById("page-dirty").classList.remove("hidden");
-    document.getElementById("page-clean").classList.add("hidden");
-    document.getElementById("tab-dirty").classList.add("active");
-    document.getElementById("tab-clean").classList.remove("active");
-  }
+  document.getElementById("page-clean").classList.toggle("hidden", page !== "clean");
+  document.getElementById("page-dirty").classList.toggle("hidden", page !== "dirty");
+  document.getElementById("page-guide").classList.toggle("hidden", page !== "guide");
+
+  document.getElementById("tab-clean").classList.toggle("active", page === "clean");
+  document.getElementById("tab-dirty").classList.toggle("active", page === "dirty");
+  document.getElementById("tab-guide").classList.toggle("active", page === "guide");
+
+  document.body.className = page === "dirty" ? "theme-dirty" : "theme-clean";
 }
 
 function populateFilterOptions() {
@@ -475,6 +473,123 @@ function renderDirtySamples() {
   const cols = Object.keys(samples[0]);
   thead.innerHTML = `<tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr>`;
   tbody.innerHTML = samples.map((row) => `<tr>${cols.map((c) => `<td><code>${row[c] ?? ""}</code></td>`).join("")}</tr>`).join("");
+}
+
+const GUIDE_STEPS = [
+  {
+    tab: "1. บัญชีทดสอบ & เข้าสู่ระบบ",
+    speech: "สวัสดีครับ! ผมคือ <strong>MyNRT Smart PR</strong> เริ่มต้นใช้งานง่ายๆ ด้วยบัญชีทดสอบสำหรับกรรมการ หรือกดข้ามเข้าดูแดชบอร์ดได้ทันทีเลยครับ!",
+    title: "1. บัญชีทดสอบและการเข้าสู่ระบบ (Demo Login)",
+    items: [
+      "<strong>URL ระบบ:</strong> <code>https://nrtproject.vercel.app</code> (ตัดยอดข้อมูลถึง 31 ธ.ค. 2024)",
+      "<strong>บัญชีทดสอบ (Email):</strong> <code>demo@nrmart.co.th</code>",
+      "<strong>รหัสผ่าน (PIN):</strong> <code>nrmart2024</code>",
+      "เมื่อเปิดเว็บครั้งแรก สามารถกดปุ่ม <strong>เข้าสู่ระบบ (1-Click Demo)</strong> ได้ทันที หรือกด <strong>ข้ามเข้าดูแดชบอร์ดทันที</strong> เพื่อเข้าสู่โหมดผู้เยี่ยมชม",
+    ],
+    actions: `<button class="btn btn-sm btn-primary" onclick="switchPage('clean')">✨ ไปหน้าที่ 1 (Clean)</button>`,
+  },
+  {
+    tab: "2. หน้าที่ 1: ข้อมูลคลีนแล้ว",
+    speech: "หน้าที่ 1 ใช้โทนสีสว่างสดใสสะอาดตา แสดงข้อมูลที่ผ่านการคลีน 100% พร้อม KPI และกราฟตอบคำถามผู้บริหารทั้ง 5 ข้อครับ!",
+    title: "2. หน้าที่ 1: แดชบอร์ดข้อมูลคลีนแล้ว (Clean Dashboard)",
+    items: [
+      "<strong>4 KPI หลักด้านบน:</strong> ยอดขายสุทธิ (<code>2,317,441.95 ฿</code>), กำไรขั้นต้น (<code>726,557.25 ฿</code> / GM <code>31.93%</code>), จำนวนบิลสมบูรณ์ (<code>6,890 บิล</code>), และยอดซื้อเฉลี่ยต่อบิล (AOV <code>336.35 ฿</code>)",
+      "<strong>กราฟที่ 1 (สาขา):</strong> เปรียบเทียบยอดขายและกำไรของ <code>B01–B05</code> เห็นชัดว่า <strong>B04 นครราชสีมา</strong> เด่นสุด ส่วน <strong>B03 ประโคนชัย</strong> กำไรต่ำผิดปกติ",
+      "<strong>กราฟที่ 2 (ฤดูกาล):</strong> ดูยอดขายและกำไรรายเดือน ม.ค.–ธ.ค. 2024 (พีกใน ม.ค., เม.ย.–พ.ค. และ ธ.ค.)",
+      "<strong>กราฟที่ 3 (ส่วนลด) & กราฟที่ 4 (ช่องทาง):</strong> แสดงผลลัพธ์ส่วนลด 0–20% และสัดส่วนช่องทาง หน้าร้าน / LINE / Online รายไตรมาส",
+    ],
+    actions: `<button class="btn btn-sm btn-primary" onclick="switchPage('clean')">✨ เปิดดูหน้าที่ 1</button>`,
+  },
+  {
+    tab: "3. หน้าที่ 2: ข้อมูลดิบยังไม่คลีน",
+    speech: "อยากเห็นว่าข้อมูลดิบก่อนคลีนสกปรกแค่ไหน? กดสลับไปหน้าที่ 2 โทนมืดหม่นได้เลยครับ มีตัวอย่างแถวที่เสียจริงให้ส่องด้วย!",
+    title: "3. หน้าที่ 2: ห้องตรวจสอบข้อมูลดิบ (Unclean Data Audit)",
+    items: [
+      "<strong>ธีมสีมืดหม่นเตือนภัย:</strong> ออกแบบให้ต่างจากหน้าแรกชัดเจน เพื่อสื่อว่าข้อมูลดิบยังปนเปื้อนและห้ามใช้ตัดสินใจ",
+      "<strong>ผลตรวจคุณภาพข้อมูล 4 มิติ:</strong> สรุปจำนวนปัญหาใน <em>Completeness, Accuracy, Consistency, Timeliness</em>",
+      "<strong>ตาราง Before vs. After:</strong> แสดงจำนวนแถวก่อน–หลังคลีนของทุกตาราง และกราฟสาขาบิดเบือนที่มี <code>B06</code> &amp; <code>b01–b05</code>",
+      "<strong>Dirty Data Inspector:</strong> เลือกดูตัวอย่างแถวที่เสียจริง เช่น ปี พ.ศ. <code>2567/2568</code>, ส่วนลดทศนิยม <code>0.05–0.20</code>, <code>qty &lt; 0</code> และราคาติด <code>฿</code>",
+    ],
+    actions: `<button class="btn btn-sm btn-outline" onclick="switchPage('dirty')">☣️ เปิดดูหน้าที่ 2 (Unclean)</button>`,
+  },
+  {
+    tab: "4. ตัวกรอง, ค้นหา & Export",
+    speech: "ในหน้าที่ 1 คุณสามารถกรองข้อมูลได้พร้อมกันถึง 6 มิติ ค้นหาสินค้าที่ต้องการ และกด Export CSV ออกไปใช้งานต่อได้ทันทีครับ!",
+    title: "4. การใช้ตัวกรอง 6 มิติ, ค้นหา และส่งออก CSV",
+    items: [
+      "<strong>ตัวกรอง 6 มิติ:</strong> เลือกกรองตาม <em>สาขา, ไตรมาส/เดือน, ช่องทางขาย, หมวดสินค้า, ระดับส่วนลด, ระดับสมาชิก</em> โดย KPI และกราฟทั้ง 4 จะอัปเดตทันที",
+      "<strong>ค้นหาสินค้าแบบ Real-time:</strong> พิมพ์ชื่อสินค้า รหัส (เช่น <code>P0018</code>) หรือหมวดในช่องค้นหาด้านขวาล่างของหน้าที่ 1",
+      "<strong>Export CSV:</strong> กดปุ่ม <code>⬇️ Export CSV (ตามตัวกรอง)</code> เพื่อดาวน์โหลดไฟล์ตารางสรุปที่รองรับภาษาไทย (UTF-8 BOM) เปิดใน Excel ได้เลย",
+    ],
+    actions: `<button class="btn btn-sm btn-primary" onclick="switchPage('clean')">🔎 ลองใช้ตัวกรองในหน้า 1</button>`,
+  },
+  {
+    tab: "5. ทดสอบ Loading / Empty / Error",
+    speech: "เพื่อพิสูจน์ว่าเว็บผ่านเกณฑ์โจทย์ข้อ 3 ครบทุกสถานะ กดปุ่มทดสอบ Loading, Empty หรือ Error จากตรงนี้ได้เลยครับ!",
+    title: "5. การทดสอบสถานะระบบ (Loading / Empty / Error States)",
+    items: [
+      "<strong>Loading State:</strong> กดปุ่ม <code>⏳ Loading</code> เพื่อดูแอนิเมชันกำลังโหลดข้อมูล",
+      "<strong>Empty State:</strong> ระบบจะแสดงหน้า <em>ไม่พบข้อมูลที่ตรงกับเงื่อนไข</em> อัตโนมัติเมื่อเลือกตัวกรองที่ไม่มีรายการ (เช่น เลือกเงื่อนไขที่ขัดแย้งกัน) พร้อมปุ่มล้างตัวกรอง",
+      "<strong>Error State:</strong> กดปุ่ม <code>⚠️ Error</code> เพื่อจำลองสถานะข้อผิดพลาด พร้อมปุ่ม <code>ลองใหม่อีกครั้ง</code> (และรองรับ Error จริงหากเน็ตหลุด)",
+    ],
+    actions: `
+      <button class="btn btn-sm btn-outline" onclick="document.getElementById('btn-sim-loading').click()">⏳ ทดสอบ Loading</button>
+      <button class="btn btn-sm btn-outline" onclick="document.getElementById('btn-sim-error').click()">⚠️ ทดสอบ Error</button>
+    `,
+  },
+  {
+    tab: "6. สรุป Insight ผู้บริหาร 5 ข้อ",
+    speech: "และนี่คือคำตอบสำคัญ 5 ข้อสำหรับผู้บริหาร NR Mart ที่ได้จากการวิเคราะห์ข้อมูลปี 2024 ครับ!",
+    title: "6. สรุปคำตอบผู้บริหารทั้ง 5 ข้อ (Executive Insights)",
+    items: [
+      "<strong>1. สาขา:</strong> <strong>B04 นครราชสีมา</strong> ดีที่สุด (ยอด <code>667,594 บ.</code>, GM <code>37.68%</code>) | <strong>B03 ประโคนชัย</strong> ควรปรับปรุงเร่งด่วน (GM เหลือ <code>20.14%</code> เพราะลดราคา 81.7% ของบิล)",
+      "<strong>2. ฤดูกาล:</strong> พีกใน <strong>ม.ค.</strong> (ของใช้ในบ้าน), <strong>ธ.ค.</strong> (796 บิล), <strong>เม.ย.–พ.ค.</strong> (เครื่องปรุงรส/เครื่องดื่ม) และ <strong>ก.ค.</strong> GM พีกถึง <code>49.38%</code> จากของใช้ส่วนตัว",
+      "<strong>3. ส่วนลด:</strong> ส่วนลด <strong>5%</strong> คุ้มค่าสุด (AOV <code>402.97 บ.</code>, GM <code>38.16%</code>) ส่วนลด 15%–20% ไม่คุ้ม (GM ร่วงเหลือ <code>10.44%–15.73%</code>)",
+      "<strong>4. ช่องทางขาย:</strong> หน้าร้านลดลงจาก <code>80.2%</code> (Q1) → <code>64.1%</code> (Q4) ขณะที่ <strong>LINE โตกว่า 3 เท่า</strong> จาก <code>7.2%</code> → <code>23.6%</code>",
+      "<strong>5. กลุ่มลูกค้า:</strong> รักษาฐาน <strong>Gold</strong> (AOV <code>591.30 บ.</code>) และดึงกลุ่ม <strong>ไม่ใช่สมาชิก</strong> (<code>34.7%</code> ของบิล) เข้าสู่ระบบสมาชิก",
+    ],
+    actions: `<button class="btn btn-sm btn-primary" onclick="switchPage('clean')">📊 ดูกราฟจริงในหน้าที่ 1</button>`,
+  },
+];
+
+let guideIndex = 0;
+
+function initGuidePage() {
+  const topicsEl = document.getElementById("guide-topics");
+  topicsEl.innerHTML = "";
+  GUIDE_STEPS.forEach((step, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "topic-btn";
+    btn.textContent = step.tab;
+    btn.addEventListener("click", () => renderGuideStep(idx));
+    topicsEl.appendChild(btn);
+  });
+
+  document.getElementById("btn-guide-prev").addEventListener("click", () => {
+    renderGuideStep((guideIndex - 1 + GUIDE_STEPS.length) % GUIDE_STEPS.length);
+  });
+  document.getElementById("btn-guide-next").addEventListener("click", () => {
+    renderGuideStep((guideIndex + 1) % GUIDE_STEPS.length);
+  });
+
+  renderGuideStep(0);
+}
+
+function renderGuideStep(idx) {
+  guideIndex = idx;
+  const step = GUIDE_STEPS[idx];
+  document.getElementById("mascot-speech").innerHTML = step.speech;
+  document.getElementById("guide-step-indicator").textContent = `${idx + 1} / ${GUIDE_STEPS.length}`;
+
+  document.querySelectorAll(".topic-btn").forEach((b, i) => {
+    b.classList.toggle("active", i === idx);
+  });
+
+  document.getElementById("guide-detail").innerHTML = `
+    <h2>${step.title}</h2>
+    <ul>${step.items.map((it) => `<li>${it}</li>`).join("")}</ul>
+    <div class="guide-actions">${step.actions}</div>
+  `;
 }
 
 document.addEventListener("DOMContentLoaded", init);
