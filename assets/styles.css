@@ -77,7 +77,7 @@ code { font-family: var(--font-mono); font-size: 0.88em; padding: 2px 6px; borde
 .brand-sub { font-size: 0.78rem; color: var(--muted); }
 
 .page-switcher {
-  display: flex; gap: 8px; padding: 4px; border-radius: 12px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 4px; border-radius: 12px;
   background: var(--surface-alt); border: 1px solid var(--border);
 }
 .switch-btn {
@@ -194,13 +194,16 @@ code { font-family: var(--font-mono); font-size: 0.88em; padding: 2px 6px; borde
 
 /* Charts & Split Grids */
 .charts-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; margin-bottom: 18px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 18px; margin-bottom: 18px; align-items: stretch;
 }
+.chart-card { display: flex; flex-direction: column; }
 .chart-card h3, .card h3 { margin: 0 0 12px; font-size: 1.02rem; }
-.chart-card canvas { max-height: 290px; }
+.chart-box { position: relative; height: 280px; width: 100%; }
 
 .split-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; margin-bottom: 18px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 18px; margin-bottom: 18px; align-items: stretch;
 }
 .card-header-row {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;

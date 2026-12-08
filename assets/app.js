@@ -5,6 +5,13 @@ const charts = {};
 const fmtNum = (n, dec = 0) =>
   Number(n || 0).toLocaleString("th-TH", { minimumFractionDigits: dec, maximumFractionDigits: dec });
 const fmtBaht = (n) => `${fmtNum(n, 2)} ฿`;
+const escapeHtml = (val) =>
+  String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 const QUARTER_MONTHS = {
   Q1: ["2024-01", "2024-02", "2024-03"],
@@ -34,7 +41,8 @@ function makeChart(id, config) {
   }
   if (charts[id]) charts[id].destroy();
   const ctx = canvas.getContext("2d");
-  charts[id] = new Chart(ctx, config);
+  const opts = Object.assign({ responsive: true, maintainAspectRatio: false }, config.options || {});
+  charts[id] = new Chart(ctx, { ...config, options: opts });
 }
 
 let filtersInitialized = false;
@@ -80,12 +88,21 @@ async function init() {
 
 function setupModalsAndNav() {
   const loginModal = document.getElementById("login-modal");
+  const savedAuth = sessionStorage.getItem("nrmart_auth");
+  if (savedAuth === "demo") {
+    loginModal.classList.add("hidden");
+  } else if (savedAuth === "guest") {
+    document.getElementById("user-badge").textContent = "โหมดผู้เยี่ยมชม (Guest)";
+    loginModal.classList.add("hidden");
+  }
 
   document.getElementById("login-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const email = document.getElementById("login-email").value.trim();
     const pin = document.getElementById("login-pin").value.trim();
     if (email === "demo@nrmart.co.th" && pin === "nrmart2024") {
+      sessionStorage.setItem("nrmart_auth", "demo");
+      document.getElementById("user-badge").textContent = "บัญชี: กรรมการทดสอบ (demo@nrmart.co.th)";
       loginModal.classList.add("hidden");
     } else {
       document.getElementById("login-error").classList.remove("hidden");
@@ -93,6 +110,7 @@ function setupModalsAndNav() {
   });
 
   document.getElementById("skip-login-btn").addEventListener("click", () => {
+    sessionStorage.setItem("nrmart_auth", "guest");
     document.getElementById("user-badge").textContent = "โหมดผู้เยี่ยมชม (Guest)";
     loginModal.classList.add("hidden");
   });
@@ -148,6 +166,11 @@ function switchPage(page) {
   document.getElementById("tab-guide").classList.toggle("active", page === "guide");
 
   document.body.className = page === "dirty" ? "theme-dirty" : "theme-clean";
+  requestAnimationFrame(() => {
+    Object.values(charts).forEach((c) => {
+      if (c && typeof c.resize === "function") c.resize();
+    });
+  });
 }
 
 function populateFilterOptions() {
@@ -388,7 +411,7 @@ function renderProductTable() {
 
   list.forEach((p) => {
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td><code>${p.product_id}</code></td><td>${p.product_name}</td><td>${p.category}</td><td>${fmtNum(p.units)}</td><td>${fmtBaht(p.net)}</td><td>${p.gm_pct !== null ? p.gm_pct.toFixed(1) + "%" : "N/A"}</td>`;
+    tr.innerHTML = `<td><code>${escapeHtml(p.product_id)}</code></td><td>${escapeHtml(p.product_name)}</td><td>${escapeHtml(p.category)}</td><td>${fmtNum(p.units)}</td><td>${fmtBaht(p.net)}</td><td>${p.gm_pct !== null ? p.gm_pct.toFixed(1) + "%" : "N/A"}</td>`;
     tbody.appendChild(tr);
   });
 }
@@ -471,8 +494,8 @@ function renderDirtySamples() {
     return;
   }
   const cols = Object.keys(samples[0]);
-  thead.innerHTML = `<tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr>`;
-  tbody.innerHTML = samples.map((row) => `<tr>${cols.map((c) => `<td><code>${row[c] ?? ""}</code></td>`).join("")}</tr>`).join("");
+  thead.innerHTML = `<tr>${cols.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr>`;
+  tbody.innerHTML = samples.map((row) => `<tr>${cols.map((c) => `<td><code>${escapeHtml(row[c])}</code></td>`).join("")}</tr>`).join("");
 }
 
 const GUIDE_STEPS = [
@@ -486,7 +509,7 @@ const GUIDE_STEPS = [
       "<strong>รหัสผ่าน (PIN):</strong> <code>nrmart2024</code>",
       "เมื่อเปิดเว็บครั้งแรก สามารถกดปุ่ม <strong>เข้าสู่ระบบ (1-Click Demo)</strong> ได้ทันที หรือกด <strong>ข้ามเข้าดูแดชบอร์ดทันที</strong> เพื่อเข้าสู่โหมดผู้เยี่ยมชม",
     ],
-    actions: `<button class="btn btn-sm btn-primary" onclick="switchPage('clean')">✨ ไปหน้าที่ 1 (Clean)</button>`,
+    actions: `<button class="btn btn-sm btn-primary" data-action="go-clean">✨ ไปหน้าที่ 1 (Clean)</button>`,
   },
   {
     tab: "2. หน้าที่ 1: ข้อมูลคลีนแล้ว",
@@ -498,7 +521,7 @@ const GUIDE_STEPS = [
       "<strong>กราฟที่ 2 (ฤดูกาล):</strong> ดูยอดขายและกำไรรายเดือน ม.ค.–ธ.ค. 2024 (พีกใน ม.ค., เม.ย.–พ.ค. และ ธ.ค.)",
       "<strong>กราฟที่ 3 (ส่วนลด) & กราฟที่ 4 (ช่องทาง):</strong> แสดงผลลัพธ์ส่วนลด 0–20% และสัดส่วนช่องทาง หน้าร้าน / LINE / Online รายไตรมาส",
     ],
-    actions: `<button class="btn btn-sm btn-primary" onclick="switchPage('clean')">✨ เปิดดูหน้าที่ 1</button>`,
+    actions: `<button class="btn btn-sm btn-primary" data-action="go-clean">✨ เปิดดูหน้าที่ 1</button>`,
   },
   {
     tab: "3. หน้าที่ 2: ข้อมูลดิบยังไม่คลีน",
@@ -510,7 +533,7 @@ const GUIDE_STEPS = [
       "<strong>ตาราง Before vs. After:</strong> แสดงจำนวนแถวก่อน–หลังคลีนของทุกตาราง และกราฟสาขาบิดเบือนที่มี <code>B06</code> &amp; <code>b01–b05</code>",
       "<strong>Dirty Data Inspector:</strong> เลือกดูตัวอย่างแถวที่เสียจริง เช่น ปี พ.ศ. <code>2567/2568</code>, ส่วนลดทศนิยม <code>0.05–0.20</code>, <code>qty &lt; 0</code> และราคาติด <code>฿</code>",
     ],
-    actions: `<button class="btn btn-sm btn-outline" onclick="switchPage('dirty')">☣️ เปิดดูหน้าที่ 2 (Unclean)</button>`,
+    actions: `<button class="btn btn-sm btn-outline" data-action="go-dirty">☣️ เปิดดูหน้าที่ 2 (Unclean)</button>`,
   },
   {
     tab: "4. ตัวกรอง, ค้นหา & Export",
@@ -521,7 +544,7 @@ const GUIDE_STEPS = [
       "<strong>ค้นหาสินค้าแบบ Real-time:</strong> พิมพ์ชื่อสินค้า รหัส (เช่น <code>P0018</code>) หรือหมวดในช่องค้นหาด้านขวาล่างของหน้าที่ 1",
       "<strong>Export CSV:</strong> กดปุ่ม <code>⬇️ Export CSV (ตามตัวกรอง)</code> เพื่อดาวน์โหลดไฟล์ตารางสรุปที่รองรับภาษาไทย (UTF-8 BOM) เปิดใน Excel ได้เลย",
     ],
-    actions: `<button class="btn btn-sm btn-primary" onclick="switchPage('clean')">🔎 ลองใช้ตัวกรองในหน้า 1</button>`,
+    actions: `<button class="btn btn-sm btn-primary" data-action="go-clean">🔎 ลองใช้ตัวกรองในหน้า 1</button>`,
   },
   {
     tab: "5. ทดสอบ Loading / Empty / Error",
@@ -533,8 +556,8 @@ const GUIDE_STEPS = [
       "<strong>Error State:</strong> กดปุ่ม <code>⚠️ Error</code> เพื่อจำลองสถานะข้อผิดพลาด พร้อมปุ่ม <code>ลองใหม่อีกครั้ง</code> (และรองรับ Error จริงหากเน็ตหลุด)",
     ],
     actions: `
-      <button class="btn btn-sm btn-outline" onclick="document.getElementById('btn-sim-loading').click()">⏳ ทดสอบ Loading</button>
-      <button class="btn btn-sm btn-outline" onclick="document.getElementById('btn-sim-error').click()">⚠️ ทดสอบ Error</button>
+      <button class="btn btn-sm btn-outline" data-action="sim-loading">⏳ ทดสอบ Loading</button>
+      <button class="btn btn-sm btn-outline" data-action="sim-error">⚠️ ทดสอบ Error</button>
     `,
   },
   {
@@ -548,7 +571,7 @@ const GUIDE_STEPS = [
       "<strong>4. ช่องทางขาย:</strong> หน้าร้านลดลงจาก <code>80.2%</code> (Q1) → <code>64.1%</code> (Q4) ขณะที่ <strong>LINE โตกว่า 3 เท่า</strong> จาก <code>7.2%</code> → <code>23.6%</code>",
       "<strong>5. กลุ่มลูกค้า:</strong> รักษาฐาน <strong>Gold</strong> (AOV <code>591.30 บ.</code>) และดึงกลุ่ม <strong>ไม่ใช่สมาชิก</strong> (<code>34.7%</code> ของบิล) เข้าสู่ระบบสมาชิก",
     ],
-    actions: `<button class="btn btn-sm btn-primary" onclick="switchPage('clean')">📊 ดูกราฟจริงในหน้าที่ 1</button>`,
+    actions: `<button class="btn btn-sm btn-primary" data-action="go-clean">📊 ดูกราฟจริงในหน้าที่ 1</button>`,
   },
 ];
 
@@ -570,6 +593,16 @@ function initGuidePage() {
   });
   document.getElementById("btn-guide-next").addEventListener("click", () => {
     renderGuideStep((guideIndex + 1) % GUIDE_STEPS.length);
+  });
+
+  document.getElementById("guide-detail").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const act = btn.dataset.action;
+    if (act === "go-clean") switchPage("clean");
+    else if (act === "go-dirty") switchPage("dirty");
+    else if (act === "sim-loading") document.getElementById("btn-sim-loading").click();
+    else if (act === "sim-error") document.getElementById("btn-sim-error").click();
   });
 
   renderGuideStep(0);

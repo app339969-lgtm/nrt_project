@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NR Mart Executive Dashboard 2024 | Clean vs. Unclean Data</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23059669'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='28'%3ENR%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -197,26 +198,26 @@
         <section class="charts-grid">
           <div class="card chart-card">
             <h3>1. เปรียบเทียบยอดขายและกำไรรายสาขา</h3>
-            <canvas id="chart-branches"></canvas>
+            <div class="chart-box"><canvas id="chart-branches"></canvas></div>
           </div>
           <div class="card chart-card">
             <h3>2. แนวโน้มยอดขายและกำไรรายเดือน (ฤดูกาล 2024)</h3>
-            <canvas id="chart-monthly"></canvas>
+            <div class="chart-box"><canvas id="chart-monthly"></canvas></div>
           </div>
           <div class="card chart-card">
             <h3>3. ประสิทธิภาพนโยบายส่วนลด (AOV vs. GM%)</h3>
-            <canvas id="chart-discount"></canvas>
+            <div class="chart-box"><canvas id="chart-discount"></canvas></div>
           </div>
           <div class="card chart-card">
             <h3>4. การเปลี่ยนแปลงช่องทางขายรายไตรมาส</h3>
-            <canvas id="chart-channel"></canvas>
+            <div class="chart-box"><canvas id="chart-channel"></canvas></div>
           </div>
         </section>
 
         <!-- Customer Segments & Product Search -->
         <section class="split-grid">
           <div class="card">
-            <h3>5. กลุ่มลูกค้าตามระดับสมาชิก &amp; ช่วงอายุ</h3>
+            <h3>5. กลุ่มลูกค้าตามระดับสมาชิก (ตามตัวกรอง)</h3>
             <div class="table-wrap">
               <table id="table-tiers">
                 <thead>
@@ -228,7 +229,7 @@
           </div>
           <div class="card">
             <div class="card-header-row">
-              <h3>เจาะลึกสินค้า (ค้นหาได้)</h3>
+              <h3>เจาะลึกสินค้าทั้งปี 2024 (กรองหมวด &amp; ค้นหา)</h3>
               <input type="search" id="product-search" class="search-input" placeholder="ค้นหาชื่อสินค้า / รหัส / หมวด..." />
             </div>
             <div class="table-wrap scroll-y">
@@ -297,7 +298,7 @@
         </div>
         <div class="card dirty-card">
           <h3>ความผิดเพี้ยนของยอดขายรายสาขาในข้อมูลดิบ (มี B06 &amp; b01–b05)</h3>
-          <canvas id="chart-dirty-branches"></canvas>
+          <div class="chart-box"><canvas id="chart-dirty-branches"></canvas></div>
         </div>
       </section>
 
