@@ -20,24 +20,62 @@ const MONTH_NAMES = {
 };
 
 function makeChart(id, config) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  if (typeof window.Chart === "undefined") {
+    const parent = canvas.parentElement;
+    if (parent && !parent.querySelector(".chart-fallback")) {
+      const note = document.createElement("p");
+      note.className = "muted chart-fallback";
+      note.textContent = "⚠️ ไม่สามารถโหลดไลบรารีกราฟ (Chart.js) จาก CDN ได้ แต่ข้อมูลตารางและ KPI ด้านบนยังใช้งานได้ปกติ";
+      parent.appendChild(note);
+    }
+    return;
+  }
   if (charts[id]) charts[id].destroy();
-  const ctx = document.getElementById(id).getContext("2d");
+  const ctx = canvas.getContext("2d");
   charts[id] = new Chart(ctx, config);
+}
+
+let filtersInitialized = false;
+
+function showErrorState(title, desc) {
+  document.getElementById("error-title").textContent = title;
+  document.getElementById("error-desc").textContent = desc;
+  document.getElementById("state-loading").classList.add("hidden");
+  document.getElementById("page-clean").classList.add("hidden");
+  document.getElementById("page-dirty").classList.add("hidden");
+  document.getElementById("state-error").classList.remove("hidden");
+}
+
+async function loadData() {
+  const loader = document.getElementById("state-loading");
+  document.getElementById("state-error").classList.add("hidden");
+  loader.classList.remove("hidden");
+  try {
+    const res = await fetch("./assets/dashboard_data.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status} (${res.statusText || "Fetch failed"})`);
+    DATA = await res.json();
+    if (!filtersInitialized) {
+      populateFilterOptions();
+      filtersInitialized = true;
+    }
+    renderCleanDashboard();
+    renderDirtyDashboard();
+    loader.classList.add("hidden");
+    switchPage(currentPage);
+  } catch (err) {
+    console.error("Dashboard loadData error:", err);
+    showErrorState(
+      "เกิดข้อผิดพลาดในการโหลดข้อมูล",
+      `รายละเอียด: ${err.message || err} (กด "ลองใหม่อีกครั้ง" เพื่อโหลดใหม่)`
+    );
+  }
 }
 
 async function init() {
   setupModalsAndNav();
-  try {
-    const res = await fetch("assets/dashboard_data.json");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    DATA = await res.json();
-    populateFilterOptions();
-    renderCleanDashboard();
-    renderDirtyDashboard();
-  } catch (err) {
-    console.error(err);
-    document.getElementById("state-error").classList.remove("hidden");
-  }
+  await loadData();
 }
 
 function setupModalsAndNav() {
@@ -78,13 +116,19 @@ function setupModalsAndNav() {
   });
 
   document.getElementById("btn-sim-error").addEventListener("click", () => {
-    document.getElementById("state-error").classList.remove("hidden");
-    document.getElementById(currentPage === "clean" ? "page-clean" : "page-dirty").classList.add("hidden");
+    showErrorState(
+      "เกิดข้อผิดพลาดในการเชื่อมต่อข้อมูล (Simulated Error)",
+      "นี่คือการจำลองสถานะ Error ตามโจทย์ข้อ 3 (กด \"ลองใหม่อีกครั้ง\" เพื่อกลับสู่หน้าปกติ)"
+    );
   });
 
   document.getElementById("btn-retry-error").addEventListener("click", () => {
-    document.getElementById("state-error").classList.add("hidden");
-    document.getElementById(currentPage === "clean" ? "page-clean" : "page-dirty").classList.remove("hidden");
+    if (!DATA) {
+      loadData();
+    } else {
+      document.getElementById("state-error").classList.add("hidden");
+      switchPage(currentPage);
+    }
   });
 }
 
