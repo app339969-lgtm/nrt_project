@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NR Mart Executive Dashboard 2024 | Clean vs. Unclean Data</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="theme-clean">
+  <!-- Demo Login Overlay -->
+  <div id="login-modal" class="modal-backdrop">
+    <div class="modal-card login-card">
+      <div class="badge-pill">NR Mart • ระบบแดชบอร์ดผู้บริหารปี 2568</div>
+      <h2>เข้าสู่ระบบสำหรับกรรมการและผู้บริหาร</h2>
+      <p class="muted">ใช้บัญชีทดสอบด้านล่างหรือกดเข้าสู่ระบบอัตโนมัติในคลิกเดียว</p>
+      <div class="demo-creds">
+        <div><strong>Email:</strong> <code>demo@nrmart.co.th</code></div>
+        <div><strong>Password / PIN:</strong> <code>nrmart2024</code></div>
+      </div>
+      <form id="login-form">
+        <label>อีเมล</label>
+        <input type="email" id="login-email" value="demo@nrmart.co.th" required />
+        <label>รหัสผ่าน</label>
+        <input type="password" id="login-pin" value="nrmart2024" required />
+        <div id="login-error" class="form-error hidden">อีเมลหรือรหัสผ่านไม่ถูกต้อง (ใช้ demo@nrmart.co.th / nrmart2024)</div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">เข้าสู่ระบบ (1-Click Demo)</button>
+          <button type="button" id="skip-login-btn" class="btn btn-ghost">ข้ามเข้าดูแดชบอร์ดทันที</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Guide Modal -->
+  <div id="guide-modal" class="modal-backdrop hidden">
+    <div class="modal-card guide-card">
+      <div class="modal-header">
+        <h3>Quick Guide สำหรับกรรมการ</h3>
+        <button id="close-guide-btn" class="btn-icon" aria-label="ปิด">✕</button>
+      </div>
+      <div class="guide-body">
+        <p><strong>1. สลับดู 2 หน้าเปรียบเทียบ:</strong> กดปุ่ม <em>"หน้าที่ 1: ข้อมูลคลีนแล้ว (สดใส)"</em> และ <em>"หน้าที่ 2: ข้อมูลดิบยังไม่คลีน (มืดหม่น)"</em> ด้านบน</p>
+        <p><strong>2. ตัวกรอง &amp; เจาะลึก:</strong> ในหน้าคลีนแล้ว สามารถกรองตาม สาขา, ไตรมาส/เดือน, ช่องทางขาย, หมวดสินค้า, ส่วนลด และระดับสมาชิก พร้อมดูคำตอบผู้บริหารทั้ง 5 ข้อ</p>
+        <p><strong>3. ค้นหา &amp; ส่งออก:</strong> ค้นหาชื่อสินค้า/รหัสสินค้า หรือกด <strong>Export CSV</strong> เพื่อดาวน์โหลดข้อมูลสรุปที่กรองอยู่</p>
+        <p><strong>4. ทดสอบสถานะระบบ:</strong> ใช้ปุ่ม <em>จำลอง Loading / Error</em> หรือกรองเงื่อนไขที่ไม่มีข้อมูลเพื่อดู Empty State</p>
+        <p><strong>บัญชีทดสอบ:</strong> <code>demo@nrmart.co.th</code> / <code>nrmart2024</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">NR</div>
+      <div>
+        <div class="brand-title">NR Mart Analytics 2024</div>
+        <div class="brand-sub" id="user-badge">บัญชี: กรรมการทดสอบ (demo@nrmart.co.th)</div>
+      </div>
+    </div>
+
+    <nav class="page-switcher" role="tablist">
+      <button id="tab-clean" class="switch-btn active" data-page="clean">
+        ✨ หน้าที่ 1: ข้อมูลคลีนแล้ว (สะอาดตา)
+      </button>
+      <button id="tab-dirty" class="switch-btn" data-page="dirty">
+        ☣️ หน้าที่ 2: ข้อมูลดิบยังไม่คลีน (มืดหม่น)
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button id="btn-sim-loading" class="btn btn-sm btn-outline" title="ทดสอบสถานะกำลังโหลด">⏳ Loading</button>
+      <button id="btn-sim-error" class="btn btn-sm btn-outline" title="ทดสอบสถานะผิดพลาด">⚠️ Error</button>
+      <button id="btn-open-guide" class="btn btn-sm btn-primary">📖 Quick Guide</button>
+    </div>
+  </header>
+
+  <!-- Global State Views -->
+  <main class="container">
+    <section id="state-loading" class="state-panel hidden">
+      <div class="spinner"></div>
+      <h3>กำลังโหลดและประมวลผลข้อมูล NR Mart...</h3>
+      <p>โปรดรอสักครู่ ระบบกำลังซิงค์ข้อมูลจากคลังข้อมูล</p>
+    </section>
+
+    <section id="state-error" class="state-panel error-panel hidden">
+      <div class="state-icon">⚠️</div>
+      <h3>เกิดข้อผิดพลาดในการเชื่อมต่อข้อมูล (Simulated Error)</h3>
+      <p>ไม่สามารถดึงข้อมูลจากเซิร์ฟเวอร์ได้ในขณะนี้</p>
+      <button id="btn-retry-error" class="btn btn-primary">ลองใหม่อีกครั้ง</button>
+    </section>
+
+    <!-- PAGE 1: CLEAN DASHBOARD -->
+    <section id="page-clean" class="page-view">
+      <div class="hero-banner clean-hero">
+        <div>
+          <span class="pill-clean">VERIFIED &amp; CLEANED DATA • ตัดยอด 31 ธ.ค. 2024</span>
+          <h1>ภาพรวมผู้บริหาร NR Mart (ข้อมูลคลีนสมบูรณ์)</h1>
+          <p>ข้อมูลผ่านการตรวจสอบความครบถ้วน แปลงปี พ.ศ.→ค.ศ. แก้ไขหน่วยส่วนลด และลบบิลซ้ำเรียบร้อยแล้ว</p>
+        </div>
+        <div class="hero-actions">
+          <button id="btn-export-csv" class="btn btn-primary">⬇️ Export CSV (ตามตัวกรอง)</button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <section class="card filter-bar">
+        <div class="filter-grid">
+          <div class="filter-item">
+            <label>สาขา</label>
+            <select id="f-branch"><option value="ALL">ทุกสาขา (B01–B05)</option></select>
+          </div>
+          <div class="filter-item">
+            <label>ไตรมาส / เดือน</label>
+            <select id="f-month">
+              <option value="ALL">ทั้งปี 2024</option>
+              <option value="Q1">Q1 (ม.ค.–มี.ค.)</option>
+              <option value="Q2">Q2 (เม.ย.–มิ.ย.)</option>
+              <option value="Q3">Q3 (ก.ค.–ก.ย.)</option>
+              <option value="Q4">Q4 (ต.ค.–ธ.ค.)</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label>ช่องทางขาย</label>
+            <select id="f-channel">
+              <option value="ALL">ทุกช่องทาง</option>
+              <option value="หน้าร้าน">หน้าร้าน</option>
+              <option value="LINE">LINE</option>
+              <option value="Online">Online</option>
+              <option value="ไม่ระบุ">ไม่ระบุ</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label>หมวดสินค้า</label>
+            <select id="f-category"><option value="ALL">ทุกหมวดสินค้า</option></select>
+          </div>
+          <div class="filter-item">
+            <label>ระดับส่วนลด</label>
+            <select id="f-discount">
+              <option value="ALL">ทุกระดับส่วนลด</option>
+              <option value="0%">0% (ไม่ลด)</option>
+              <option value="5%">5%</option>
+              <option value="10%">10%</option>
+              <option value="15%">15%</option>
+              <option value="20%">20%</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label>ระดับสมาชิก</label>
+            <select id="f-tier">
+              <option value="ALL">ทุกระดับ</option>
+              <option value="Gold">Gold</option>
+              <option value="Silver">Silver</option>
+              <option value="Bronze">Bronze</option>
+              <option value="Non-Member">ไม่ใช่สมาชิก</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-footer">
+          <span id="filter-summary" class="muted">แสดงข้อมูลทั้งหมด</span>
+          <button id="btn-reset-filters" class="btn btn-sm btn-ghost">ล้างตัวกรอง</button>
+        </div>
+      </section>
+
+      <!-- Empty State for Clean Page -->
+      <section id="clean-empty" class="state-panel hidden">
+        <div class="state-icon">🔍</div>
+        <h3>ไม่พบข้อมูลที่ตรงกับเงื่อนไขที่เลือก</h3>
+        <p>ลองปรับตัวกรองหรือกดปุ่มล้างตัวกรองเพื่อดูข้อมูลทั้งหมด</p>
+        <button id="btn-empty-reset" class="btn btn-primary">ล้างตัวกรอง</button>
+      </section>
+
+      <!-- Clean Content -->
+      <div id="clean-content">
+        <!-- KPI Cards -->
+        <section class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">ยอดขายสุทธิ (Net Revenue)</div>
+            <div class="kpi-value" id="kpi-net">-</div>
+            <div class="kpi-sub" id="kpi-gross-sub">-</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">กำไรขั้นต้น (Gross Profit)</div>
+            <div class="kpi-value accent-emerald" id="kpi-gp">-</div>
+            <div class="kpi-sub" id="kpi-gm-sub">-</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">จำนวนบิลสมบูรณ์ (Orders)</div>
+            <div class="kpi-value" id="kpi-orders">-</div>
+            <div class="kpi-sub" id="kpi-units-sub">-</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">ยอดซื้อเฉลี่ยต่อบิล (AOV)</div>
+            <div class="kpi-value accent-sky" id="kpi-aov">-</div>
+            <div class="kpi-sub" id="kpi-disc-sub">-</div>
+          </div>
+        </section>
+
+        <!-- Executive Insights Highlights -->
+        <section class="card insight-strip">
+          <div class="insight-chip">🏆 <strong>สาขาเด่นสุด:</strong> B04 เมืองนครราชสีมา (GM 37.68%)</div>
+          <div class="insight-chip warn-chip">⚠️ <strong>สาขาต้องแก้ไข:</strong> B03 ประโคนชัย (GM 20.14% ลดราคา 81.7% ของบิล)</div>
+          <div class="insight-chip">🎯 <strong>ส่วนลดคุ้มสุด:</strong> 5% (AOV 402.97 บ. • GM 38.16%)</div>
+          <div class="insight-chip">📱 <strong>ช่องทางโตแรง:</strong> LINE โต 3× จาก 7.2% (Q1) → 23.6% (Q4)</div>
+        </section>
+
+        <!-- Charts Grid -->
+        <section class="charts-grid">
+          <div class="card chart-card">
+            <h3>1. เปรียบเทียบยอดขายและกำไรรายสาขา</h3>
+            <canvas id="chart-branches"></canvas>
+          </div>
+          <div class="card chart-card">
+            <h3>2. แนวโน้มยอดขายและกำไรรายเดือน (ฤดูกาล 2024)</h3>
+            <canvas id="chart-monthly"></canvas>
+          </div>
+          <div class="card chart-card">
+            <h3>3. ประสิทธิภาพนโยบายส่วนลด (AOV vs. GM%)</h3>
+            <canvas id="chart-discount"></canvas>
+          </div>
+          <div class="card chart-card">
+            <h3>4. การเปลี่ยนแปลงช่องทางขายรายไตรมาส</h3>
+            <canvas id="chart-channel"></canvas>
+          </div>
+        </section>
+
+        <!-- Customer Segments & Product Search -->
+        <section class="split-grid">
+          <div class="card">
+            <h3>5. กลุ่มลูกค้าตามระดับสมาชิก &amp; ช่วงอายุ</h3>
+            <div class="table-wrap">
+              <table id="table-tiers">
+                <thead>
+                  <tr><th>กลุ่มลูกค้า</th><th>บิล</th><th>ยอดขายสุทธิ</th><th>กำไรขั้นต้น</th><th>AOV</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header-row">
+              <h3>เจาะลึกสินค้า (ค้นหาได้)</h3>
+              <input type="search" id="product-search" class="search-input" placeholder="ค้นหาชื่อสินค้า / รหัส / หมวด..." />
+            </div>
+            <div class="table-wrap scroll-y">
+              <table id="table-products">
+                <thead>
+                  <tr><th>รหัส</th><th>สินค้า</th><th>หมวด</th><th>ชิ้น</th><th>ยอดสุทธิ</th><th>GM%</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- PAGE 2: UNCLEAN / DIRTY DATA AUDIT -->
+    <section id="page-dirty" class="page-view hidden">
+      <div class="hero-banner dirty-hero">
+        <div>
+          <span class="pill-dirty">☣️ UNCLEANED RAW POS EXPORT • ข้อมูลปนเปื้อนจาก 3 ระบบเก่า</span>
+          <h1>ห้องตรวจสอบข้อมูลดิบ (ยังไม่คลีน • ห้ามใช้ตัดสินใจ)</h1>
+          <p>หน้านี้แสดงสภาพข้อมูลดิบจาก <code>data/*.csv</code> ที่ยังเต็มไปด้วยบิลซ้ำ ปี พ.ศ. ส่วนลดทศนิยม สาขาผี และรหัสสินค้าตกหล่น</p>
+        </div>
+        <div class="dirty-stamp">DATA CORRUPTION DETECTED</div>
+      </div>
+
+      <!-- Raw KPI Distortion Cards -->
+      <section class="kpi-grid">
+        <div class="card kpi-card dirty-card">
+          <div class="kpi-label">บิลดิบทั้งหมด (รวมซ้ำ &amp; เกินรอบ)</div>
+          <div class="kpi-value dirty-danger" id="raw-orders">-</div>
+          <div class="kpi-sub">ซ้ำ 68 บิล • นอกรอบปี 2024 18 บิล • สาขา B06 12 บิล</div>
+        </div>
+        <div class="card kpi-card dirty-card">
+          <div class="kpi-label">รายการสินค้าดิบ (รวมติดลบ &amp; รหัสผี)</div>
+          <div class="kpi-value dirty-amber" id="raw-items">-</div>
+          <div class="kpi-sub">qty &lt; 0 (30) • รหัสไม่มีในระบบ (34) • ราคาว่าง (422)</div>
+        </div>
+        <div class="card kpi-card dirty-card">
+          <div class="kpi-label">ยอดคำนวณแบบดิบ (บิดเบือน)</div>
+          <div class="kpi-value dirty-danger" id="raw-naive-gross">-</div>
+          <div class="kpi-sub">รวมบิลซ้ำ, บิลปี 2025, และราคาติด ฿/บาท ที่พัง Parser</div>
+        </div>
+        <div class="card kpi-card dirty-card">
+          <div class="kpi-label">ความสอดคล้องรูปแบบข้อมูล</div>
+          <div class="kpi-value dirty-amber">4 วิกฤต</div>
+          <div class="kpi-sub">ปี พ.ศ. 1,045 แถว • ช่องทาง 12 แบบ • จังหวัด 16 แบบ</div>
+        </div>
+      </section>
+
+      <!-- 4-Dimension Quality Audit -->
+      <section class="dirty-4d-grid" id="dirty-4d-cards"></section>
+
+      <!-- Before vs After & Raw Branch Distortion -->
+      <section class="split-grid">
+        <div class="card dirty-card">
+          <h3>เปรียบเทียบก่อน–หลังทำความสะอาด (Before vs. After)</h3>
+          <div class="table-wrap">
+            <table id="table-before-after">
+              <thead>
+                <tr><th>ตาราง</th><th>ก่อนคลีน</th><th>หลังคลีน</th><th>ตัดออก</th><th>การแก้ไขหลัก</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card dirty-card">
+          <h3>ความผิดเพี้ยนของยอดขายรายสาขาในข้อมูลดิบ (มี B06 &amp; b01–b05)</h3>
+          <canvas id="chart-dirty-branches"></canvas>
+        </div>
+      </section>
+
+      <!-- Dirty Data Inspector -->
+      <section class="card dirty-card">
+        <div class="card-header-row">
+          <h3>☣️ Dirty Data Inspector (ตัวอย่างแถวที่เสียจริงจาก data/*.csv)</h3>
+          <select id="dirty-anomaly-select" class="search-input"></select>
+        </div>
+        <div class="table-wrap scroll-y">
+          <table id="table-dirty-samples">
+            <thead id="dirty-samples-head"></thead>
+            <tbody id="dirty-samples-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>NR Mart Data Analytics • แหล่งข้อมูล: <code>data/</code> &amp; <code>data_cleaned/</code> (ตัดยอด 31 ธ.ค. 2024)</span>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
