@@ -123,7 +123,6 @@ function setupModalsAndNav() {
   document.getElementById("btn-guide-back-clean").addEventListener("click", () => switchPage("clean"));
   document.getElementById("tab-clean").addEventListener("click", () => switchPage("clean"));
   document.getElementById("tab-dirty").addEventListener("click", () => switchPage("dirty"));
-  document.getElementById("tab-guide").addEventListener("click", () => switchPage("guide"));
 
   initGuidePage();
 
@@ -167,7 +166,6 @@ function switchPage(page) {
 
   document.getElementById("tab-clean").classList.toggle("active", page === "clean");
   document.getElementById("tab-dirty").classList.toggle("active", page === "dirty");
-  document.getElementById("tab-guide").classList.toggle("active", page === "guide");
 
   document.body.className = page === "dirty" ? "theme-dirty" : "theme-clean";
   requestAnimationFrame(() => {
