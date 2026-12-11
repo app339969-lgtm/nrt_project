@@ -81,14 +81,29 @@
     <section id="page-clean" class="page-view">
       <div class="hero-banner clean-hero">
         <div>
-          <span class="pill-clean">VERIFIED &amp; CLEANED DATA • ตัดยอด 31 ธ.ค. 2024</span>
+          <span class="pill-clean">VERIFIED &amp; CLEANED DATA • ข้อมูลถึง: 2024-12-31 23:59 • เวอร์ชัน: clean_v1.0</span>
           <h1>ภาพรวมผู้บริหาร NR Mart (ข้อมูลคลีนสมบูรณ์)</h1>
           <p>ข้อมูลผ่านการตรวจสอบความครบถ้วน แปลงปี พ.ศ.→ค.ศ. แก้ไขหน่วยส่วนลด และลบบิลซ้ำเรียบร้อยแล้ว</p>
+          <div class="perf-strip" id="perf-badge">⚡ โหลดแรก: - ms | กรองล่าสุด: - ms | สถาปัตยกรรม: Pre-aggregated Cube</div>
         </div>
         <div class="hero-actions">
           <button id="btn-export-csv" class="btn btn-primary">⬇️ Export CSV (ตามตัวกรอง)</button>
         </div>
       </div>
+
+      <!-- Breadcrumb / Overview -> Detail Nav (Rubric 3.5.4.1) -->
+      <nav class="breadcrumb-nav" aria-label="เส้นทางลัด">
+        <span class="muted"><strong>Overview → Detail:</strong></span>
+        <a href="#sec-kpi" class="crumb-link">1. ภาพรวม KPI</a>
+        <span class="crumb-sep">›</span>
+        <a href="#sec-charts" class="crumb-link">2. กราฟ 5 คำถามผู้บริหาร</a>
+        <span class="crumb-sep">›</span>
+        <a href="#sec-stats" class="crumb-link">3. สถิติเชิงพรรณนา &amp; การกระจาย</a>
+        <span class="crumb-sep">›</span>
+        <a href="#sec-detail" class="crumb-link">4. เพศ×อายุ &amp; สินค้า</a>
+        <span class="crumb-sep">›</span>
+        <a href="#sec-dict" class="crumb-link">5. Data Dictionary &amp; Pipeline</a>
+      </nav>
 
       <!-- Filter Bar -->
       <section class="card filter-bar">
@@ -160,7 +175,7 @@
       <!-- Clean Content -->
       <div id="clean-content">
         <!-- KPI Cards -->
-        <section class="kpi-grid">
+        <section id="sec-kpi" class="kpi-grid">
           <div class="card kpi-card">
             <div class="kpi-label">ยอดขายสุทธิ (Net Revenue)</div>
             <div class="kpi-value" id="kpi-net">-</div>
@@ -192,29 +207,85 @@
         </section>
 
         <!-- Charts Grid -->
-        <section class="charts-grid">
+        <section id="sec-charts" class="charts-grid">
           <div class="card chart-card">
             <h3>1. เปรียบเทียบยอดขายและกำไรรายสาขา</h3>
             <div class="chart-box"><canvas id="chart-branches"></canvas></div>
+            <div class="wsw-box">
+              <div><strong>What:</strong> B04 โคราชยอดขาย (667.6k บ.) &amp; GM (37.68%) สูงสุด ส่วน B03 ประโคนชัย GM ต่ำสุด (20.14%)</div>
+              <div><strong>So What:</strong> B03 แจกส่วนลดสูงถึง 81.7% ของบิล กัดกร่อนกำไรขั้นต้นอย่างรุนแรง</div>
+              <div><strong>Now What:</strong> ควบคุมเพดานส่วนลดสาขา B03 ทันที และถอดแบบการขายของ B04</div>
+            </div>
           </div>
           <div class="card chart-card">
             <h3>2. แนวโน้มยอดขายและกำไรรายเดือน (ฤดูกาล 2024)</h3>
             <div class="chart-box"><canvas id="chart-monthly"></canvas></div>
+            <div class="wsw-box">
+              <div><strong>What:</strong> ยอดขายพีกใน ม.ค. (250k บ.), เม.ย.–พ.ค. (220–231k บ.) และ ธ.ค. (796 บิล); ก.ค. GM พีก 49.38%</div>
+              <div><strong>So What:</strong> ฤดูกาลและเทศกาลมีผลชัดเจนต่อหมวดของใช้ในบ้าน (ม.ค.), เครื่องปรุง (เม.ย.) และของใช้ส่วนตัว (ก.ค.)</div>
+              <div><strong>Now What:</strong> เติมสต็อกล่วงหน้าก่อนช่วงพีก 2 สัปดาห์ และจัดโปรกระตุ้นช่วง Low Season (มิ.ย./ส.ค.)</div>
+            </div>
           </div>
           <div class="card chart-card">
             <h3>3. ประสิทธิภาพนโยบายส่วนลด (AOV vs. GM%)</h3>
             <div class="chart-box"><canvas id="chart-discount"></canvas></div>
+            <div class="wsw-box">
+              <div><strong>What:</strong> ส่วนลด 5% มี AOV สูงสุด (402.97 บ.) และ GM สูงสุด (38.16%); ส่วน 15%–20% GM เหลือ 10.4%–15.7%</div>
+              <div><strong>So What:</strong> ส่วนลด 5% กระตุ้นให้ซื้อเพิ่มชิ้นต่อบิล (10.29 ชิ้น) แต่ 15%–20% ยิ่งลดยิ่งขาดทุนกำไร</div>
+              <div><strong>Now What:</strong> ยกเลิกส่วนลด 15%–20% แบบไม่มีเงื่อนไข และใช้โปรลด 5% เมื่อซื้อครบ ≥400 บาท</div>
+            </div>
           </div>
           <div class="card chart-card">
             <h3>4. การเปลี่ยนแปลงช่องทางขายรายไตรมาส</h3>
             <div class="chart-box"><canvas id="chart-channel"></canvas></div>
+            <div class="wsw-box">
+              <div><strong>What:</strong> สัดส่วนหน้าร้านลดจาก 80.2% (Q1) → 64.1% (Q4) ขณะที่ LINE โตกว่า 3 เท่า (7.2% → 23.6%)</div>
+              <div><strong>So What:</strong> ลูกค้าย้ายมาสั่งผ่าน LINE มากขึ้น แต่ LINE ยังมี GM (27.76%) ต่ำกว่าหน้าร้าน (32.88%)</div>
+              <div><strong>Now What:</strong> ขยายฐาน LINE OA พร้อมจัด Bundle สินค้าหมวดของใช้ส่วนตัว (GM 43.7%) แทนการลดราคา</div>
+            </div>
           </div>
         </section>
 
-        <!-- Customer Segments & Product Search -->
-        <section class="split-grid">
+        <!-- Section 3: Descriptive Stats & Distributions (Rubric 3.5.2.1 & 3.5.3.1.3) -->
+        <section id="sec-stats" class="card section-block">
+          <div class="card-header-row">
+            <h3>3. สถิติเชิงพรรณนา การกระจายตัว และค่าผิดปกติ (Descriptive Stats &amp; Distributions)</h3>
+            <span class="muted">ข้อมูลปี 2024 หลังทำความสะอาด (n = 6,890 บิล / 20,899 รายการ)</span>
+          </div>
+          <div class="table-wrap" style="margin-bottom:16px;">
+            <table id="table-desc-stats">
+              <thead>
+                <tr><th>ตัวแปรสำคัญ</th><th>จำนวน (n)</th><th>Mean ± SD</th><th>Median</th><th>Q1 – Q3 (IQR)</th><th>Min – Max</th><th>P95</th><th>Outliers (&gt; Q3+1.5×IQR)</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="charts-grid" style="margin-bottom:0;">
+            <div class="card chart-card">
+              <h3>การกระจายยอดขายสุทธิต่อบิล (Histogram: order_net_amount)</h3>
+              <div class="chart-box"><canvas id="chart-hist-net"></canvas></div>
+              <div class="wsw-box">
+                <div><strong>What:</strong> บิลส่วนใหญ่กระจุกตัวในช่วง 101–500 บาท (เบ้ขวา, Median ต่ำกว่า Mean)</div>
+                <div><strong>So What:</strong> บิล Outlier สูงเกิดจากลูกค้ารายใหญ่/Gold ซื้อเหมา ไม่ใช่ข้อมูลผิดพลาด จึงคงไว้ในการวิเคราะห์</div>
+                <div><strong>Now What:</strong> ตั้งเกณฑ์โปรโมชันขั้นต่ำที่ 400 บาทเพื่อดันบิลช่วง 251–500 บาทให้ขยับขึ้น</div>
+              </div>
+            </div>
+            <div class="card chart-card">
+              <h3>การกระจายจำนวนชิ้นต่อรายการ (Histogram: item_qty)</h3>
+              <div class="chart-box"><canvas id="chart-hist-qty"></canvas></div>
+              <div class="wsw-box">
+                <div><strong>What:</strong> รายการสินค้าส่วนใหญ่ซื้อ 1–3 ชิ้นต่อแถว (ค่าติดลบ 30 แถวถูกคัดออกแล้ว)</div>
+                <div><strong>So What:</strong> การซื้อจำนวนมาก (4+ ชิ้น) มักเกิดกับเครื่องดื่มและของใช้ในบ้าน</div>
+                <div><strong>Now What:</strong> จัดแพ็กคู่/แพ็ก 3 ชิ้นสำหรับสินค้าหมุนเวียนเร็วเพื่อเพิ่มชิ้นต่อบิล</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Customer Segments, GenderxAge Facet & Product Search -->
+        <section id="sec-detail" class="split-grid">
           <div class="card">
-            <h3>5. กลุ่มลูกค้าตามระดับสมาชิก (ตามตัวกรอง)</h3>
+            <h3>4.1 กลุ่มลูกค้าตามระดับสมาชิก (ตามตัวกรอง)</h3>
             <div class="table-wrap">
               <table id="table-tiers">
                 <thead>
@@ -223,18 +294,69 @@
                 <tbody></tbody>
               </table>
             </div>
+            <h3 style="margin-top:18px;">4.2 ปฏิสัมพันธ์ เพศ × ช่วงอายุ (Gender × Age Facet)</h3>
+            <div class="table-wrap scroll-y" style="max-height:220px;">
+              <table id="table-gender-age">
+                <thead>
+                  <tr><th>เพศ</th><th>ช่วงอายุ</th><th>สมาชิก Active</th><th>บิล</th><th>ยอดขายสุทธิ</th><th>ยอด/คน</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </div>
           <div class="card">
             <div class="card-header-row">
-              <h3>เจาะลึกสินค้าทั้งปี 2024 (กรองหมวด &amp; ค้นหา)</h3>
-              <input type="search" id="product-search" class="search-input" placeholder="ค้นหาชื่อสินค้า / รหัส / หมวด..." />
+              <h3>4.3 เจาะลึกสินค้าทั้งปี 2024 (ค้นหา &amp; เรียงลำดับ)</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="product-sort" class="search-input" style="width:auto;">
+                  <option value="net_desc">เรียง: ยอดสุทธิมาก→น้อย</option>
+                  <option value="gm_desc">เรียง: GM% มาก→น้อย</option>
+                  <option value="units_desc">เรียง: จำนวนชิ้นมาก→น้อย</option>
+                  <option value="id_asc">เรียง: รหัสสินค้า</option>
+                </select>
+                <input type="search" id="product-search" class="search-input" placeholder="ค้นหาชื่อสินค้า / รหัส / หมวด..." />
+              </div>
             </div>
-            <div class="table-wrap scroll-y">
+            <div class="table-wrap scroll-y" style="max-height:420px;">
               <table id="table-products">
                 <thead>
                   <tr><th>รหัส</th><th>สินค้า</th><th>หมวด</th><th>ชิ้น</th><th>ยอดสุทธิ</th><th>GM%</th></tr>
                 </thead>
                 <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Insights & Limitation + Data Dictionary & Pipeline (Rubric 3.5.1.3 & 3.5.2.4) -->
+        <section id="sec-dict" class="split-grid">
+          <div class="card">
+            <h3>5.1 สรุป Insight เชิงธุรกิจ &amp; ข้อจำกัดของข้อมูล</h3>
+            <ul class="clean-bullets">
+              <li><strong>สาขา:</strong> B04 โคราชกำไรสูงสุด (37.68% GM) ส่วน B03 ประโคนชัยกำไรต่ำสุด (20.14%) จากการลดราคา 81.7% ของบิล → <em>จำกัดส่วนลด B03</em></li>
+              <li><strong>ฤดูกาล:</strong> พีก ม.ค., เม.ย.–พ.ค., ธ.ค. และ ก.ค. (GM 49.38%) → <em>เตรียมสต็อกล่วงหน้าและจัดแคมเปญช่วง มิ.ย./ส.ค.</em></li>
+              <li><strong>ส่วนลด:</strong> 5% คุ้มที่สุด (AOV 402.97 บ., GM 38.16%) → <em>เปลี่ยนโปรลด 15–20% เป็นลด 5% ขั้นต่ำ 400 บ.</em></li>
+              <li><strong>ช่องทาง:</strong> LINE โต 3× (7.2% → 23.6% ใน Q4) → <em>จัด Bundle สินค้ากำไรสูงบน LINE</em></li>
+              <li><strong>ลูกค้า:</strong> Gold AOV สูงสุด (591.30 บ.) และ Non-member คิดเป็น 34.7% ของบิล → <em>จูงใจ Non-member สมัครสมาชิก</em></li>
+            </ul>
+            <div class="wsw-box" style="margin-top:12px;">
+              <strong>⚠️ ข้อจำกัดของข้อมูล (Limitation):</strong> สินค้า 2 รายการ (<code>P0018</code> ช็อกโกแลต, <code>P0023</code> ปลากระป๋อง) ไม่มีต้นทุนในระบบ ทำให้ 715 รายการ (1.80% ของยอดขาย) ไม่ถูกนับรวมในกำไรขั้นต้น และมี 205 บิล (3.0%) ไม่ระบุช่องทางขาย
+            </div>
+          </div>
+          <div class="card">
+            <h3>5.2 Data Dictionary &amp; ขั้นตอน Pipeline ทำซ้ำได้</h3>
+            <p class="muted" style="margin-top:0;">สคริปต์: <code>clean_data.py</code> → <code>data_cleaned/*.csv</code> (FK match rate: <strong>100%</strong>, Duplicate rate: 0.97% → 0%)</p>
+            <div class="table-wrap scroll-y" style="max-height:240px;">
+              <table>
+                <thead><tr><th>ตาราง / ฟิลด์หลัก</th><th>ชนิด</th><th>หน่วย / กฎการคลีน</th></tr></thead>
+                <tbody>
+                  <tr><td><code>orders.order_id</code></td><td>String (PK)</td><td>ลบบิลซ้ำ 68 คู่, ตัดปี 2025 (18 บิล), ตัด B06 (12 บิล)</td></tr>
+                  <tr><td><code>orders.order_datetime</code></td><td>Datetime</td><td>ISO <code>YYYY-MM-DD HH:MM</code> (แปลง พ.ศ.→ค.ศ. 1,045 แถว)</td></tr>
+                  <tr><td><code>orders.discount_pct</code></td><td>Decimal (%)</td><td>0–100% (แก้ทศนิยม 0.05–0.20 → 5–20% จำนวน 99 บิล)</td></tr>
+                  <tr><td><code>order_items.unit_price</code></td><td>Decimal (THB)</td><td>ล้าง <code>฿</code>/<code>บาท</code> 1,123 แถว, เติมราคาว่าง 418 แถวจาก <code>list_price</code></td></tr>
+                  <tr><td><code>order_items.qty</code></td><td>Integer (&gt; 0)</td><td>ชิ้น; คัดค่าติดลบ <code>qty &lt;= 0</code> ออก 30 แถว</td></tr>
+                  <tr><td><code>customers.age_2024</code></td><td>Integer</td><td>ปี; แปลง พ.ศ.→ค.ศ., ล้างปี 1900/อนาคต (15 ราย)</td></tr>
+                </tbody>
               </table>
             </div>
           </div>

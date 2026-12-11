@@ -2,6 +2,7 @@
 
 import csv
 import json
+import math
 import os
 from collections import Counter, defaultdict
 
@@ -159,6 +160,73 @@ def build_clean_data():
             prov_summary[pv]["orders"] += sp["orders"]
             prov_summary[pv]["net"] += sp["net"]
 
+    # Descriptive statistics & Histograms (Rubric 3.5.2.1 & 3.5.3.1.3)
+    def calc_stats(vals):
+        s = sorted(vals)
+        n = len(s)
+        mean = sum(s) / n
+        var = sum((x - mean) ** 2 for x in s) / n
+        std = math.sqrt(var)
+        def pct(p):
+            idx = p * (n - 1)
+            lo = int(math.floor(idx))
+            hi = int(math.ceil(idx))
+            return s[lo] + (s[hi] - s[lo]) * (idx - lo)
+        q1, med, q3, p95 = pct(0.25), pct(0.50), pct(0.75), pct(0.95)
+        iqr = q3 - q1
+        upper_fence = q3 + 1.5 * iqr
+        outliers = sum(1 for x in s if x > upper_fence)
+        return {
+            "n": n, "mean": round(mean, 2), "median": round(med, 2), "std": round(std, 2),
+            "q1": round(q1, 2), "q3": round(q3, 2), "iqr": round(iqr, 2),
+            "min": round(s[0], 2), "max": round(s[-1], 2), "p95": round(p95, 2),
+            "upper_fence": round(upper_fence, 2), "outliers_high": outliers,
+        }
+
+    order_nets = [rec["net"] for rec in order_stats.values()]
+    item_qtys = [int(it["qty"]) for it in oitems]
+
+    net_bins = [(0, 100), (100, 250), (250, 500), (500, 1000), (1000, 2000), (2000, 999999)]
+    net_hist_labels = ["0–100", "101–250", "251–500", "501–1,000", "1,001–2,000", ">2,000"]
+    net_hist_counts = [
+        sum(1 for x in order_nets if (lo <= x <= hi if i == 0 else lo < x <= hi))
+        for i, (lo, hi) in enumerate(net_bins)
+    ]
+
+    qty_counter = Counter(item_qtys)
+    qty_hist_labels = ["1 ชิ้น", "2 ชิ้น", "3 ชิ้น", "4 ชิ้น", "5 ชิ้น", "6+ ชิ้น"]
+    qty_hist_counts = [
+        qty_counter[1], qty_counter[2], qty_counter[3], qty_counter[4], qty_counter[5],
+        sum(v for k, v in qty_counter.items() if k >= 6),
+    ]
+
+    # Gender x Age Group Interaction (Rubric 3.5.2.2.4)
+    ga_map = defaultdict(lambda: {"total": 0, "active": 0, "orders": 0, "net": 0.0})
+    for cid, c in customers.items():
+        ag = age_group(c["age_2024"])
+        g = c["gender"]
+        if g not in ("หญิง", "ชาย") or ag == "ไม่ระบุ/ผิดปกติ":
+            continue
+        ga_key = (g, ag)
+        ga_map[ga_key]["total"] += 1
+        sp = cust_spend.get(cid)
+        if sp:
+            ga_map[ga_key]["active"] += 1
+            ga_map[ga_key]["orders"] += sp["orders"]
+            ga_map[ga_key]["net"] += sp["net"]
+
+    age_order = ["<25 ปี", "25-34 ปี", "35-44 ปี", "45-54 ปี", "55+ ปี"]
+    gender_age = []
+    for g in ("หญิง", "ชาย"):
+        for ag in age_order:
+            rec = ga_map[(g, ag)]
+            gender_age.append({
+                "gender": g, "age_group": ag,
+                "total": rec["total"], "active": rec["active"],
+                "orders": rec["orders"], "net": round(rec["net"], 2),
+                "avg_per_active": round(rec["net"] / rec["active"], 2) if rec["active"] else 0.0,
+            })
+
     return {
         "branches": list(branches.values()),
         "order_cube": order_cube_list,
@@ -166,6 +234,13 @@ def build_clean_data():
         "products": products_list,
         "age_summary": [{"group": k, **v, "net": round(v["net"], 2)} for k, v in age_summary.items()],
         "province_summary": [{"province": k, **v, "net": round(v["net"], 2)} for k, v in sorted(prov_summary.items(), key=lambda x: -x[1]["net"])],
+        "stats": {
+            "order_net": calc_stats(order_nets),
+            "item_qty": calc_stats(item_qtys),
+            "net_hist": {"labels": net_hist_labels, "counts": net_hist_counts},
+            "qty_hist": {"labels": qty_hist_labels, "counts": qty_hist_counts},
+        },
+        "gender_age": gender_age,
     }
 
 

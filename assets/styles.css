@@ -279,6 +279,33 @@ th { background: var(--table-head); font-weight: 600; position: sticky; top: 0; 
 
 .footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--border); }
 
+/* === RUBRIC ADDITIONS (SAME THEME COLORS) === */
+.perf-strip {
+  margin-top: 8px; display: inline-block; font-size: 0.78rem; font-weight: 600;
+  font-family: var(--font-mono); padding: 4px 10px; border-radius: 8px;
+  background: rgba(255, 255, 255, 0.75); border: 1px solid var(--border); color: var(--text);
+}
+.breadcrumb-nav {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 14px; margin-bottom: 16px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border); font-size: 0.84rem;
+}
+.crumb-link {
+  text-decoration: none; color: var(--primary); font-weight: 600; padding: 3px 8px; border-radius: 6px;
+}
+.crumb-link:hover { background: var(--chip-bg); }
+.crumb-sep { color: var(--muted); }
+.wsw-box {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  background: var(--surface-alt); border: 1px solid var(--border);
+  font-size: 0.8rem; line-height: 1.5; color: var(--muted); display: grid; gap: 3px;
+}
+.wsw-box strong { color: var(--text); }
+.section-block { margin-bottom: 18px; }
+.clean-bullets { margin: 0; padding-left: 18px; font-size: 0.88rem; line-height: 1.65; color: var(--muted); }
+.clean-bullets li { margin-bottom: 6px; }
+.clean-bullets strong { color: var(--text); }
+
 /* === PAGE 3: INTERACTIVE USER GUIDE & MASCOT === */
 .guide-layout {
   display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start;

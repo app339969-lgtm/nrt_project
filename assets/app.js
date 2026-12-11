@@ -46,6 +46,7 @@ function makeChart(id, config) {
 }
 
 let filtersInitialized = false;
+let initialLoadMs = 0;
 
 function showErrorState(title, desc) {
   document.getElementById("error-title").textContent = title;
@@ -57,6 +58,7 @@ function showErrorState(title, desc) {
 }
 
 async function loadData() {
+  const t0 = performance.now();
   const loader = document.getElementById("state-loading");
   document.getElementById("state-error").classList.add("hidden");
   loader.classList.remove("hidden");
@@ -73,7 +75,11 @@ async function loadData() {
       filtersInitialized = true;
     }
     renderCleanDashboard();
+    renderStatsAndDistributions();
+    renderGenderAgeTable();
     renderDirtyDashboard();
+    initialLoadMs = performance.now() - t0;
+    updatePerfBadge(initialLoadMs, 0);
     loader.classList.add("hidden");
     switchPage(currentPage);
   } catch (err) {
@@ -215,7 +221,14 @@ function populateFilterOptions() {
   document.getElementById("btn-reset-filters").addEventListener("click", resetFn);
   document.getElementById("btn-empty-reset").addEventListener("click", resetFn);
   document.getElementById("product-search").addEventListener("input", renderProductTable);
+  document.getElementById("product-sort").addEventListener("change", renderProductTable);
   document.getElementById("btn-export-csv").addEventListener("click", exportFilteredCsv);
+}
+
+function updatePerfBadge(initMs, filterMs) {
+  const el = document.getElementById("perf-badge");
+  if (!el) return;
+  el.textContent = `⚡ โหลดแรก (TTI): ${initMs.toFixed(1)} ms | กรองล่าสุด: ${filterMs.toFixed(2)} ms | สถาปัตยกรรม: Pre-aggregated Cube`;
 }
 
 function getFilteredRows() {
@@ -241,6 +254,7 @@ function getFilteredRows() {
 }
 
 function renderCleanDashboard() {
+  const tStart = performance.now();
   const rows = getFilteredRows();
   const emptyEl = document.getElementById("clean-empty");
   const contentEl = document.getElementById("clean-content");
@@ -287,6 +301,7 @@ function renderCleanDashboard() {
   renderChannelChart(rows);
   renderTierTable(rows);
   renderProductTable();
+  updatePerfBadge(initialLoadMs, performance.now() - tStart);
 }
 
 function renderBranchChart(rows) {
@@ -404,12 +419,18 @@ function renderTierTable(rows) {
 function renderProductTable() {
   const q = document.getElementById("product-search").value.trim().toLowerCase();
   const catFilter = document.getElementById("f-category").value;
+  const sortMode = document.getElementById("product-sort")?.value || "net_desc";
   const tbody = document.querySelector("#table-products tbody");
   tbody.innerHTML = "";
   const list = DATA.clean.products
     .filter((p) => (catFilter === "ALL" || p.category === catFilter))
     .filter((p) => !q || p.product_name.toLowerCase().includes(q) || p.product_id.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
-    .sort((a, b) => b.net - a.net);
+    .sort((a, b) => {
+      if (sortMode === "gm_desc") return (b.gm_pct ?? -1) - (a.gm_pct ?? -1);
+      if (sortMode === "units_desc") return b.units - a.units;
+      if (sortMode === "id_asc") return a.product_id.localeCompare(b.product_id);
+      return b.net - a.net;
+    });
 
   list.forEach((p) => {
     const tr = document.createElement("tr");
@@ -427,6 +448,61 @@ function exportFilteredCsv() {
   a.href = URL.createObjectURL(blob);
   a.download = "nr_mart_filtered_summary.csv";
   a.click();
+}
+
+function renderStatsAndDistributions() {
+  const st = DATA.clean.stats;
+  if (!st) return;
+  const tbody = document.querySelector("#table-desc-stats tbody");
+  tbody.innerHTML = "";
+  const rows = [
+    { label: "ยอดสุทธิต่อบิล (order_net_amount, บาท)", s: st.order_net, unit: " บ." },
+    { label: "จำนวนชิ้นต่อรายการ (item_qty, ชิ้น)", s: st.item_qty, unit: " ชิ้น" },
+  ];
+  rows.forEach(({ label, s, unit }) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(label)}</strong></td>
+      <td>${fmtNum(s.n)}</td>
+      <td>${fmtNum(s.mean, 2)} ± ${fmtNum(s.std, 2)}${unit}</td>
+      <td>${fmtNum(s.median, 2)}${unit}</td>
+      <td>${fmtNum(s.q1, 2)} – ${fmtNum(s.q3, 2)} (IQR ${fmtNum(s.iqr, 2)})</td>
+      <td>${fmtNum(s.min, 0)} – ${fmtNum(s.max, 0)}</td>
+      <td>${fmtNum(s.p95, 2)}${unit}</td>
+      <td>${fmtNum(s.outliers_high)} (&gt; ${fmtNum(s.upper_fence, 1)})</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  makeChart("chart-hist-net", {
+    type: "bar",
+    data: {
+      labels: st.net_hist.labels,
+      datasets: [{ label: "จำนวนบิล (Orders)", data: st.net_hist.counts, backgroundColor: "#10b981", borderRadius: 6 }],
+    },
+    options: { plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: "ช่วงยอดขายสุทธิต่อบิล (บาท)" } }, y: { title: { display: true, text: "จำนวนบิล" } } } },
+  });
+
+  makeChart("chart-hist-qty", {
+    type: "bar",
+    data: {
+      labels: st.qty_hist.labels,
+      datasets: [{ label: "จำนวนรายการ (Line Items)", data: st.qty_hist.counts, backgroundColor: "#0ea5e9", borderRadius: 6 }],
+    },
+    options: { plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: "จำนวนชิ้นต่อรายการ" } }, y: { title: { display: true, text: "จำนวนรายการ" } } } },
+  });
+}
+
+function renderGenderAgeTable() {
+  const ga = DATA.clean.gender_age;
+  if (!ga) return;
+  const tbody = document.querySelector("#table-gender-age tbody");
+  tbody.innerHTML = "";
+  ga.forEach((r) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${escapeHtml(r.gender)}</td><td>${escapeHtml(r.age_group)}</td><td>${fmtNum(r.active)} / ${fmtNum(r.total)}</td><td>${fmtNum(r.orders)}</td><td>${fmtBaht(r.net)}</td><td>${fmtBaht(r.avg_per_active)}</td>`;
+    tbody.appendChild(tr);
+  });
 }
 
 function renderDirtyDashboard() {
