@@ -36,34 +36,49 @@
     </div>
   </div>
 
-  <!-- Top Navigation -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo">NR</div>
-      <div>
-        <div class="brand-title">NR Mart Analytics 2024</div>
-        <div class="brand-sub" id="user-badge">บัญชี: กรรมการทดสอบ (demo@nrmart.co.th)</div>
+  <!-- App Shell: Sidebar + Main Canvas -->
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">NR</div>
+        <div>
+          <div class="brand-title">NR Mart BI</div>
+          <div class="brand-sub" id="user-badge">demo@nrmart.co.th</div>
+        </div>
       </div>
-    </div>
 
-    <nav class="page-switcher" role="tablist">
-      <button id="tab-clean" class="switch-btn active" data-page="clean">
-        ✨ หน้าที่ 1: ข้อมูลคลีนแล้ว (สะอาดตา)
-      </button>
-      <button id="tab-dirty" class="switch-btn" data-page="dirty">
-        ☣️ หน้าที่ 2: ข้อมูลดิบยังไม่คลีน (มืดหม่น)
-      </button>
-    </nav>
+      <div class="side-section-label">โหมดข้อมูล (DATA MODE)</div>
+      <nav class="page-switcher" role="tablist">
+        <button id="tab-clean" class="switch-btn active" data-page="clean">
+          ✨ หน้าที่ 1: ข้อมูลคลีนแล้ว
+        </button>
+        <button id="tab-dirty" class="switch-btn" data-page="dirty">
+          ☣️ หน้าที่ 2: ข้อมูลดิบยังไม่คลีน
+        </button>
+      </nav>
 
-    <div class="topbar-actions">
-      <button id="btn-sim-loading" class="btn btn-sm btn-outline" title="ทดสอบสถานะกำลังโหลด">⏳ Loading</button>
-      <button id="btn-sim-error" class="btn btn-sm btn-outline" title="ทดสอบสถานะผิดพลาด">⚠️ Error</button>
-      <button id="btn-open-guide" class="btn btn-sm btn-primary">🤖 คู่มือการใช้งาน</button>
-    </div>
-  </header>
+      <div class="side-section-label">เส้นทางลัด (OVERVIEW → DETAIL)</div>
+      <nav class="side-nav" aria-label="เส้นทางลัด">
+        <a href="#sec-kpi" class="crumb-link">📊 1. ภาพรวม KPI</a>
+        <a href="#sec-charts" class="crumb-link">📈 2. กราฟ 5 คำถามผู้บริหาร</a>
+        <a href="#sec-stats" class="crumb-link">📐 3. สถิติเชิงพรรณนา &amp; กราฟ</a>
+        <a href="#sec-detail" class="crumb-link">👥 4. เพศ×อายุ &amp; สินค้า</a>
+        <a href="#sec-dict" class="crumb-link">📘 5. Data Dictionary &amp; Pipeline</a>
+      </nav>
 
-  <!-- Global State Views -->
-  <main class="container">
+      <div class="side-footer">
+        <div class="side-section-label">เครื่องมือ &amp; สถานะระบบ</div>
+        <div class="side-tools">
+          <button id="btn-sim-loading" class="btn btn-sm btn-outline" title="ทดสอบสถานะกำลังโหลด">⏳ Loading</button>
+          <button id="btn-sim-error" class="btn btn-sm btn-outline" title="ทดสอบสถานะผิดพลาด">⚠️ Error</button>
+        </div>
+        <button id="btn-open-guide" class="btn btn-sm btn-primary" style="width:100%; margin-top:8px;">🤖 คู่มือการใช้งาน</button>
+      </div>
+    </aside>
+
+    <!-- Global State Views & Main Content -->
+    <div class="main-wrap">
+      <main class="container">
     <section id="state-loading" class="state-panel hidden">
       <div class="spinner"></div>
       <h3>กำลังโหลดและประมวลผลข้อมูล NR Mart...</h3>
@@ -90,20 +105,6 @@
           <button id="btn-export-csv" class="btn btn-primary">⬇️ Export CSV (ตามตัวกรอง)</button>
         </div>
       </div>
-
-      <!-- Breadcrumb / Overview -> Detail Nav (Rubric 3.5.4.1) -->
-      <nav class="breadcrumb-nav" aria-label="เส้นทางลัด">
-        <span class="muted"><strong>Overview → Detail:</strong></span>
-        <a href="#sec-kpi" class="crumb-link">1. ภาพรวม KPI</a>
-        <span class="crumb-sep">›</span>
-        <a href="#sec-charts" class="crumb-link">2. กราฟ 5 คำถามผู้บริหาร</a>
-        <span class="crumb-sep">›</span>
-        <a href="#sec-stats" class="crumb-link">3. สถิติเชิงพรรณนา &amp; การกระจาย</a>
-        <span class="crumb-sep">›</span>
-        <a href="#sec-detail" class="crumb-link">4. เพศ×อายุ &amp; สินค้า</a>
-        <span class="crumb-sep">›</span>
-        <a href="#sec-dict" class="crumb-link">5. Data Dictionary &amp; Pipeline</a>
-      </nav>
 
       <!-- Filter Bar -->
       <section class="card filter-bar">
@@ -475,9 +476,11 @@
     </section>
   </main>
 
-  <footer class="footer">
-    <span>NR Mart Data Analytics • แหล่งข้อมูล: <code>data/</code> &amp; <code>data_cleaned/</code> (ตัดยอด 31 ธ.ค. 2024)</span>
-  </footer>
+      <footer class="footer">
+        <span>NR Mart Data Analytics • แหล่งข้อมูล: <code>data/</code> &amp; <code>data_cleaned/</code> (ตัดยอด 31 ธ.ค. 2024)</span>
+      </footer>
+    </div>
+  </div>
 
   <script src="assets/dashboard_data.js"></script>
   <script src="assets/app.js"></script>
