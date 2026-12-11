@@ -131,7 +131,6 @@ function setupModalsAndNav() {
   document.getElementById("tab-dirty").addEventListener("click", () => switchPage("dirty"));
 
   initGuidePage();
-  initPresenterWidget();
 
   document.getElementById("btn-sim-loading").addEventListener("click", () => {
     const loader = document.getElementById("state-loading");
@@ -175,7 +174,6 @@ function switchPage(page) {
   document.getElementById("tab-dirty").classList.toggle("active", page === "dirty");
 
   document.body.className = page === "dirty" ? "theme-dirty" : "theme-clean";
-  updatePresenterWidget();
   requestAnimationFrame(() => {
     Object.values(charts).forEach((c) => {
       if (c && typeof c.resize === "function") c.resize();
@@ -703,55 +701,6 @@ function renderGuideStep(idx) {
     <ul>${step.items.map((it) => `<li>${it}</li>`).join("")}</ul>
     <div class="guide-actions">${step.actions}</div>
   `;
-}
-
-const PRESENTER_SCRIPTS = {
-  clean: [
-    "<strong>ผู้นำเสนอ (1):</strong> หน้านี้แสดงข้อมูลที่คลีนสมบูรณ์ 6,890 บิล ยอดสุทธิ 2.317 ล้านบาท (GM 31.93%) พร้อมตัวกรอง 6 มิติและคำอธิบาย What→So What→Now What ใต้ทุกกราฟครับ",
-    "<strong>ผู้นำเสนอ (2):</strong> จุดสำคัญที่พบคือสาขา B04 นครราชสีมากำไรสูงสุด (37.68%) แต่ B03 ประโคนชัยกำไรต่ำ (20.14%) เพราะลดราคา 81.7% และช่องทาง LINE โตกว่า 3 เท่าใน Q4 ค่ะ",
-    "<strong>น้อง MyNRT:</strong> ลองกดตัวกรองด้านบนหรือดูส่วนสถิติเชิงพรรณนา & Data Dictionary ด้านล่างได้เลยครับ ระบบประมวลผลเร็วระดับมิลลิวินาที!",
-  ],
-  dirty: [
-    "<strong>ผู้นำเสนอ (1):</strong> หน้านี้จำลองสภาพข้อมูลดิบจาก POS เก่า 3 ระบบก่อนคลีน จะเห็นบิลซ้ำ 68 คู่, ปี พ.ศ. 2567/2568 และสาขาผี B06 ที่ทำให้ตัวเลขบิดเบือนครับ",
-    "<strong>ผู้นำเสนอ (2):</strong> เราตรวจสอบครบ 4 มิติ (Completeness, Accuracy, Consistency, Timeliness) และแก้ไขทศนิยมส่วนลด 0.05–0.20 รวมถึงล้างสัญลักษณ์ ฿ ออกทั้งหมดค่ะ",
-    "<strong>น้อง MyNRT:</strong> กดเลือกดูตัวอย่างแถวที่เสียจริงได้ในตาราง Dirty Data Inspector ด้านล่างเลยครับผม!",
-  ],
-  guide: [
-    "<strong>ผู้นำเสนอ (1):</strong> หน้าคู่มือนี้สรุปการใช้งานทุกขั้นตอนสำหรับคณะกรรมการ ตั้งแต่บัญชีทดสอบไปจนถึง 5 Insight หลักครับ",
-    "<strong>ผู้นำเสนอ (2):</strong> คณะกรรมการสามารถกดปุ่มทดสอบ Loading / Error หรือคลิกหัวข้อทั้ง 6 เพื่อดูรายละเอียดแต่ละส่วนได้ทันทีค่ะ",
-    "<strong>น้อง MyNRT:</strong> ผมและพี่ๆ ทั้งสองคนพร้อมช่วยอธิบายทุกหน้าเลยครับ กดหัวข้อด้านบนเพื่อเปลี่ยนคำอธิบายได้เลย!",
-  ],
-};
-
-let activeSpeaker = 0;
-
-function initPresenterWidget() {
-  const widget = document.getElementById("presenter-widget");
-  const toggleBtn = document.getElementById("btn-toggle-widget");
-  if (!widget || !toggleBtn) return;
-
-  toggleBtn.addEventListener("click", () => {
-    widget.classList.toggle("collapsed");
-    toggleBtn.textContent = widget.classList.contains("collapsed") ? "▴" : "▾";
-  });
-
-  document.querySelectorAll(".pw-avatar-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeSpeaker = Number(btn.dataset.speaker || 0);
-      document.querySelectorAll(".pw-avatar-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      updatePresenterWidget();
-    });
-  });
-
-  updatePresenterWidget();
-}
-
-function updatePresenterWidget() {
-  const el = document.getElementById("widget-speech");
-  if (!el) return;
-  const scripts = PRESENTER_SCRIPTS[currentPage] || PRESENTER_SCRIPTS.clean;
-  el.innerHTML = scripts[activeSpeaker] || scripts[0];
 }
 
 document.addEventListener("DOMContentLoaded", init);
